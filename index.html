@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>suyi&kk 时光录</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --primary: #8b6f4e;
+      --primary-light: #c4a882;
+      --primary-dark: #5c4530;
+      --accent: #e8c89a;
+      --text: #3d2e1f;
+      --text-light: #7a6550;
+      --border: #e8dece;
+      --shadow: rgba(92, 69, 48, 0.12);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Georgia', 'Noto Serif SC', serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ─── Nav ─── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(250, 247, 242, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px; height: 60px;
+    }
+    .nav-brand {
+      font-size: 1.2rem; font-weight: 600; color: var(--primary-dark);
+      letter-spacing: 0.5px;
+    }
+    .nav-links { display: flex; gap: 8px; }
+    .nav-btn {
+      padding: 8px 20px; border-radius: 24px; border: none;
+      font-family: inherit; font-size: 0.9rem; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-btn.primary {
+      background: var(--primary); color: #fff;
+    }
+    .nav-btn.primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .nav-btn.ghost {
+      background: transparent; color: var(--text-light);
+      border: 1px solid var(--border);
+    }
+    .nav-btn.ghost:hover { background: var(--card); color: var(--text); }
+    .nav-btn.active { background: var(--primary); color: #fff; }
+
+    /* ─── Mobile nav ─── */
+    @media (max-width: 640px) {
+      nav { padding: 0 16px; }
+      .nav-links { gap: 4px; }
+      .nav-btn { padding: 6px 12px; font-size: 0.82rem; }
+    }
+
+    /* ─── Page layout ─── */
+    .page { display: none; padding: 40px 32px; max-width: 1100px; margin: 0 auto; }
+    .page.active { display: block; }
+
+    /* ─── Hero ─── */
+    .hero {
+      text-align: center; padding: 60px 20px 40px;
+    }
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      color: var(--primary-dark); margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+    .hero p {
+      font-size: 1.05rem; color: var(--text-light);
+      font-style: italic; max-width: 480px; margin: 0 auto 32px;
+    }
+
+    /* ─── Section heading ─── */
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+    }
+    .section-head h2 { font-size: 1.4rem; color: var(--primary-dark); }
+    .add-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 20px; background: var(--primary); color: #fff;
+      border: none; border-radius: 24px; font-family: inherit;
+      font-size: 0.88rem; cursor: pointer; transition: all 0.2s;
+    }
+    .add-btn:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 12px var(--shadow); }
+
+    /* ─── Grid layouts ─── */
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .timeline { position: relative; padding-left: 36px; }
+    .timeline::before {
+      content: ''; position: absolute; left: 10px; top: 0; bottom: 0;
+      width: 2px; background: var(--accent);
+    }
+    .timeline-item {
+      position: relative; margin-bottom: 28px;
+    }
+    .timeline-item::before {
+      content: ''; position: absolute; left: -32px; top: 6px;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--primary); border: 3px solid var(--bg);
+    }
+    .member-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    /* ─── Cards ─── */
+    .card {
+      background: var(--card); border-radius: var(--radius);
+      border: 1px solid var(--border); overflow: hidden;
+      box-shadow: 0 2px 12px var(--shadow);
+      transition: all 0.25s; cursor: pointer;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px var(--shadow); }
+    .card-cover {
+      width: 100%; aspect-ratio: 16/9; object-fit: cover;
+      background: var(--border); display: block;
+    }
+    .card-cover.video-cover {
+      position: relative; background: #1a1a2e;
+    }
+    .card-cover.video-cover::after {
+      content: '▶'; position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      font-size: 2.5rem; color: rgba(255,255,255,0.85);
+    }
+    .card-body { padding: 16px 18px 18px; }
+    .card-title { font-size: 1rem; font-weight: 600; color: var(--primary-dark); margin-bottom: 4px; }
+    .card-meta { font-size: 0.8rem; color: var(--text-light); margin-bottom: 6px; }
+    .card-desc { font-size: 0.85rem; color: var(--text-light); line-height: 1.5; }
+    .card-actions {
+      display: flex; gap: 8px; margin-top: 12px;
+      padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .card-action-btn {
+      flex: 1; padding: 6px; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); background: transparent;
+      font-family: inherit; font-size: 0.78rem; color: var(--text-light);
+      cursor: pointer; transition: all 0.2s; text-align: center;
+    }
+    .card-action-btn:hover { background: var(--bg); color: var(--text); }
+    .card-action-btn.danger:hover { background: #fff0f0; color: #c0392b; border-color: #f5c6c6; }
+
+    /* ─── Member card ─── */
+    .member-card { text-align: center; padding: 32px 20px; }
+    .member-avatar {
+      width: 90px; height: 90px; border-radius: 50%; margin: 0 auto 14px;
+      background: var(--accent); display: flex; align-items: center;
+      justify-content: center; font-size: 2rem; overflow: hidden;
+      border: 3px solid var(--card); box-shadow: 0 4px 16px var(--shadow);
+    }
+    .member-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .member-name { font-size: 1.1rem; font-weight: 600; color: var(--primary-dark); margin-bottom: 6px; }
+    .member-role { font-size: 0.82rem; color: var(--text-light); margin-bottom: 10px; }
+    .member-bio { font-size: 0.85rem; color: var(--text-light); line-height: 1.6; }
+
+    /* ─── Empty state ─── */
+    .empty-state {
+      text-align: center; padding: 60px 20px; color: var(--text-light);
+    }
+    .empty-icon { font-size: 3.5rem; margin-bottom: 16px; opacity: 0.5; }
+    .empty-state h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--text); }
+    .empty-state p { font-size: 0.88rem; }
+
+    /* ─── Modal ─── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      z-index: 200; display: flex; align-items: center; justify-content: center;
+      padding: 20px; display: none;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--card); border-radius: var(--radius);
+      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+    .modal-header {
+      padding: 22px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-header h3 { font-size: 1.1rem; color: var(--primary-dark); }
+    .modal-close {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: none; background: var(--bg); font-size: 1.2rem;
+      cursor: pointer; color: var(--text-light); display: flex;
+      align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .modal-close:hover { background: var(--border); color: var(--text); }
+    .modal-body { padding: 20px 24px 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block; font-size: 0.85rem; color: var(--text-light);
+      margin-bottom: 6px; font-weight: 500;
+    }
+    .form-group input[type="text"],
+    .form-group input[type="date"],
+    .form-group textarea,
+    .form-group select {
+      width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); font-family: inherit;
+      font-size: 0.9rem; color: var(--text); background: var(--bg);
+      transition: border-color 0.2s; outline: none;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      border-color: var(--primary-light); background: #fff;
+    }
+    .form-group textarea { resize: vertical; min-height: 90px; }
+    .file-drop {
+      border: 2px dashed var(--accent); border-radius: var(--radius-sm);
+      padding: 28px; text-align: center; cursor: pointer;
+      transition: all 0.2s; background: var(--bg);
+    }
+    .file-drop:hover, .file-drop.dragover {
+      border-color: var(--primary); background: rgba(200,168,154,0.1);
+    }
+    .file-drop input { display: none; }
+    .file-drop-icon { font-size: 2rem; margin-bottom: 8px; }
+    .file-drop p { font-size: 0.85rem; color: var(--text-light); }
+    .file-drop .hint { font-size: 0.75rem; color: var(--primary-light); margin-top: 4px; }
+    .file-preview {
+      margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .file-preview-item {
+      position: relative; width: 72px; height: 72px;
+      border-radius: var(--radius-sm); overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .file-preview-item img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .file-preview-item video { width: 100%; height: 100%; object-fit: cover; }
+    .file-preview-remove {
+      position: absolute; top: 2px; right: 2px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: rgba(0,0,0,0.65); border: none;
+      color: #fff; font-size: 0.7rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-footer {
+      padding: 0 24px 24px;
+      display: flex; gap: 10px; justify-content: flex-end;
+    }
+    .btn {
+      padding: 10px 24px; border-radius: 24px;
+      font-family: inherit; font-size: 0.9rem; cursor: pointer;
+      transition: all 0.2s; border: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-ghost { background: transparent; color: var(--text-light); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--bg); }
+
+    /* ─── Lightbox ─── */
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.92);
+      z-index: 300; display: none; align-items: center;
+      justify-content: center; flex-direction: column;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img, .lightbox video {
+      max-width: 90vw; max-height: 80vh; border-radius: 8px;
+      object-fit: contain;
+    }
+    .lightbox-close {
+      position: absolute; top: 20px; right: 24px;
+      background: rgba(255,255,255,0.15); border: none; color: #fff;
+      font-size: 1.5rem; width: 40px; height: 40px;
+      border-radius: 50%; cursor: pointer;
+    }
+    .lightbox-info {
+      color: rgba(255,255,255,0.8); font-size: 0.88rem;
+      margin-top: 14px; text-align: center;
+    }
+
+    /* ─── Toast ─── */
+    .toast {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: var(--primary-dark); color: #fff;
+      padding: 12px 28px; border-radius: 24px;
+      font-size: 0.88rem; z-index: 400; transition: transform 0.3s;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ─── Media gallery in modal ─── */
+    .gallery-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 6px; margin-top: 10px;
+    }
+    .gallery-thumb {
+      aspect-ratio: 1; border-radius: 8px; overflow: hidden;
+      border: 1.5px solid var(--border); cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .gallery-thumb:hover { transform: scale(1.05); }
+    .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* ─── Album detail view ─── */
+    .album-detail { display: none; }
+    .album-detail.active { display: block; }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 18px; border: 1px solid var(--border);
+      border-radius: 24px; background: transparent; font-family: inherit;
+      font-size: 0.85rem; color: var(--text-light); cursor: pointer;
+      margin-bottom: 24px; transition: all 0.2s;
+    }
+    .back-btn:hover { background: var(--card); color: var(--text); }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 640px) {
+      .page { padding: 24px 16px; }
+      .hero { padding: 40px 16px 28px; }
+      .album-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+      .member-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+      .modal { max-width: 100%; border-radius: var(--radius) var(--radius) 0 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── Navigation ─── -->
+<nav>
+  <div class="nav-brand">📸 suyi&kk 时光录</div>
+  <div class="nav-links">
+    <button class="nav-btn ghost active" data-page="home" onclick="showPage('home')">🏠 首页</button>
+    <button class="nav-btn ghost" data-page="albums" onclick="showPage('albums')">📷 相册</button>
+    <button class="nav-btn ghost" data-page="events" onclick="showPage('events')">📅 大事记</button>
+    <button class="nav-btn ghost" data-page="members" onclick="showPage('members')">👨‍👩‍👧 成员</button>
+    <button class="nav-btn ghost" onclick="if(window.syncPull) window.syncPull().then(()=>renderAll())" title="从云端拉取同步" style="font-size:0.82rem;padding:6px 12px;min-width:36px;">☁️</button>
+    <span id="sync-status" style="font-size:0.75rem;color:var(--text-light);padding:0 4px;align-self:center;" title="点击☁️按钮手动同步"></span>
+    <button class="nav-btn primary" onclick="openUploadModal()">🔒 上传</button>
+  </div>
+</nav>
+
+<!-- ─── Home ─── -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <h1>suyi & kk</h1>
+    <p>让普通日子有被看见的光<br>记录我们的故事 · Our Story</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="add-btn" onclick="showPage('albums')">📷 浏览相册</button>
+      <button class="add-btn" style="background:var(--primary-light);color:var(--primary-dark);" onclick="openUploadModal()">🔒 上传内容</button>
+      <button class="add-btn" style="background:#f0f0f0;color:#666;" onclick="exportData()">📤 导出</button>
+      <button class="add-btn" style="background:#f0f0f0;color:#666;" onclick="document.getElementById('import-file-input').click()">📥 导入</button>
+      <input type="file" id="import-file-input" accept=".json" style="display:none" onchange="importData(event)" />
+    </div>
+  </div>
+
+  <!-- Recent albums -->
+  <div class="section-head">
+    <h2>最近相册</h2>
+    <button class="add-btn" onclick="showPage('albums')">查看全部 →</button>
+  </div>
+  <div id="home-albums" class="album-grid"></div>
+
+  <!-- Recent events -->
+  <div class="section-head" style="margin-top:40px;">
+    <h2>最新大事记</h2>
+    <button class="add-btn" onclick="showPage('events')">查看全部 →</button>
+  </div>
+  <div id="home-events" class="timeline"></div>
+
+  <!-- Family members preview -->
+  <div class="section-head" style="margin-top:40px;">
+    <h2>家庭成员</h2>
+    <button class="add-btn" onclick="showPage('members')">全部成员 →</button>
+  </div>
+  <div id="home-members" class="member-grid"></div>
+</div>
+
+<!-- ─── Albums ─── -->
+<div id="page-albums" class="page">
+  <div class="section-head">
+    <h2>📷 相册</h2>
+    <div style="display:flex;gap:8px;">
+      <button class="add-btn" onclick="openEventModal()">+ 新建档案</button>
+      <button class="add-btn" style="background:var(--primary-light);color:var(--primary-dark);" onclick="openUploadModal()">🔒 上传</button>
+    </div>
+  </div>
+  <div id="albums-grid" class="album-grid"></div>
+</div>
+
+<!-- ─── Events ─── -->
+<div id="page-events" class="page">
+  <div class="section-head">
+    <h2>📅 大事记</h2>
+    <button class="add-btn" onclick="openEventModal()">+ 记录新事</button>
+  </div>
+  <div id="events-timeline" class="timeline"></div>
+</div>
+
+<!-- ─── Members ─── -->
+<div id="page-members" class="page">
+  <div class="section-head">
+    <h2>👨‍👩‍👧 家庭成员</h2>
+    <button class="add-btn" onclick="openMemberModal()">+ 添加成员</button>
+  </div>
+  <div id="members-grid" class="member-grid"></div>
+</div>
+
+<!-- ─── Upload Modal ─── -->
+<div id="upload-modal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📤 上传内容</h3>
+      <button class="modal-close" onclick="closeModal('upload-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>标题 *</label>
+        <input type="text" id="upload-title" placeholder="给这次上传起个标题..." />
+      </div>
+      <div class="form-group">
+        <label>类型 *</label>
+        <select id="upload-type">
+          <option value="album">📷 新建相册</option>
+          <option value="video">🎬 视频上传</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>日期</label>
+        <input type="date" id="upload-date" />
+      </div>
+      <div class="form-group">
+        <label>描述</label>
+        <textarea id="upload-desc" placeholder="简单描述一下这个相册或视频..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>内容文件 *（可多选）</label>
+        <div class="file-drop" id="file-drop" onclick="document.getElementById('file-input').click()">
+          <div class="file-drop-icon">📁</div>
+          <p>点击或拖拽文件到这里</p>
+          <div class="hint">支持 JPG、PNG、GIF、WebP 图片 & MP4、MOV 视频</div>
+          <input type="file" id="file-input" multiple accept="image/*,video/*" onchange="handleFileSelect(event)" />
+        </div>
+        <div class="file-preview" id="file-preview"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('upload-modal')">取消</button>
+      <button class="btn btn-primary" onclick="submitUpload()">保存上传</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Event Modal ─── -->
+<div id="event-modal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📝 新建档案 / 大事记</h3>
+      <button class="modal-close" onclick="closeModal('event-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>标题 *</label>
+        <input type="text" id="event-title" placeholder="事件标题..." />
+      </div>
+      <div class="form-group">
+        <label>日期 *</label>
+        <input type="date" id="event-date" />
+      </div>
+      <div class="form-group">
+        <label>描述</label>
+        <textarea id="event-desc" placeholder="详细记录这次事件..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>关联相册</label>
+        <select id="event-album">
+          <option value="">— 无关联 —</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('event-modal')">取消</button>
+      <button class="btn btn-primary" onclick="submitEvent()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Member Modal ─── -->
+<div id="member-modal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>👤 添加家庭成员</h3>
+      <button class="modal-close" onclick="closeModal('member-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>姓名 *</label>
+        <input type="text" id="member-name" placeholder="成员姓名..." />
+      </div>
+      <div class="form-group">
+        <label>身份 / 角色</label>
+        <select id="member-role">
+          <option value="爸爸">爸爸</option>
+          <option value="妈妈">妈妈</option>
+          <option value="爷爷">爷爷</option>
+          <option value="奶奶">奶奶</option>
+          <option value="外公">外公</option>
+          <option value="外婆">外婆</option>
+          <option value="孩子">孩子</option>
+          <option value="其他">其他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>简介</label>
+        <textarea id="member-bio" placeholder="简单介绍一下这位成员..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>头像</label>
+        <div class="file-drop" onclick="document.getElementById('member-avatar-input').click()">
+          <div class="file-drop-icon">🧑</div>
+          <p>点击上传头像（可选）</p>
+          <input type="file" id="member-avatar-input" accept="image/*" onchange="handleAvatarSelect(event)" />
+        </div>
+        <div class="file-preview" id="member-avatar-preview"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('member-modal')">取消</button>
+      <button class="btn btn-primary" onclick="submitMember()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Password Modal ─── -->
+<div id="pw-modal" class="modal-overlay" onclick="event.stopPropagation()">
+  <div class="modal" style="max-width:360px;text-align:center;" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>🔒 上传验证</h3>
+      <button class="modal-close" onclick="closeModal('pw-modal')">×</button>
+    </div>
+    <div class="modal-body" style="text-align:center;">
+      <div style="font-size:2.5rem;margin-bottom:12px;">🔐</div>
+      <p style="font-size:0.88rem;color:var(--text-light);margin-bottom:18px;">请输入上传密码</p>
+      <input type="password" id="pw-input" placeholder="输入密码后按回车"
+        style="width:100%;padding:11px 16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:1rem;font-family:inherit;color:var(--text);background:var(--bg);outline:none;text-align:center;"
+        onkeydown="if(event.key==='Enter')submitPassword()" />
+      <div style="margin-top:14px;">
+        <button class="btn btn-primary" style="width:100%;" onclick="submitPassword()">确认</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Lightbox ─── -->
+<div id="lightbox" class="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="event.stopPropagation(); closeLightbox()">×</button>
+  <button class="lightbox-dl-btn" id="lightbox-dl-btn" onclick="event.stopPropagation(); lightboxDownload()" style="position:absolute;top:20px;right:70px;background:rgba(255,255,255,0.15);border:none;color:#fff;font-size:1rem;width:40px;height:40px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;">⬇</button>
+  <img id="lightbox-img" src="" alt="" />
+  <div class="lightbox-info" id="lightbox-info"></div>
+</div>
+
+<!-- ─── Toast ─── -->
+<div id="toast" class="toast"></div>
+
+
+<script>
+/* ─── Password Gate ─── */
+const UPLOAD_PASSWORD = '0619'; // ← 修改这里的密码
+let uploadUnlocked = sessionStorage.getItem('upload_unlocked') === '1';
+
+function checkUploadPassword() {
+  if (uploadUnlocked) return true;
+  openModal('pw-modal');
+  return false;
+}
+function submitPassword() {
+  const pw = document.getElementById('pw-input').value;
+  if (pw === UPLOAD_PASSWORD) {
+    uploadUnlocked = true;
+    sessionStorage.setItem('upload_unlocked', '1');
+    closeModal('pw-modal');
+    document.getElementById('pw-input').value = '';
+    openUploadModal();
+  } else {
+    showToast('密码错误，请重试');
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+  }
+}
+
+/* ─── Storage ─── */
+const DB = {
+  albums: JSON.parse(localStorage.getItem('suyikk_albums') || '[]'),
+  events: JSON.parse(localStorage.getItem('suyikk_events') || '[]'),
+  members: JSON.parse(localStorage.getItem('suyikk_members') || '[]'),
+};
+const save = () => {
+  localStorage.setItem('suyikk_albums', JSON.stringify(DB.albums));
+  localStorage.setItem('suyikk_events', JSON.stringify(DB.events));
+  localStorage.setItem('suyikk_members', JSON.stringify(DB.members));
+};
+
+/* ─── Export / Import (manual cross-device sync) ─── */
+function exportData() {
+  const data = JSON.stringify({ albums: DB.albums, events: DB.events, members: DB.members }, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'suyi-kk-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📤 数据已导出，可传输到其他设备后导入');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const incoming = JSON.parse(e.target.result);
+      let added = 0;
+      // Merge albums (skip duplicates by id)
+      if (incoming.albums) {
+        for (const a of incoming.albums) {
+          if (!DB.albums.find(x => x.id === a.id)) {
+            DB.albums.push(a); added++;
+          }
+        }
+      }
+      // Merge events
+      if (incoming.events) {
+        for (const ev of incoming.events) {
+          if (!DB.events.find(x => x.id === ev.id)) {
+            DB.events.push(ev); added++;
+          }
+        }
+      }
+      // Merge members
+      if (incoming.members) {
+        for (const m of incoming.members) {
+          if (!DB.members.find(x => x.id === m.id)) {
+            DB.members.push(m); added++;
+          }
+        }
+      }
+      save();
+      renderAll();
+      showToast('📥 导入成功，新增 ' + added + ' 条记录');
+    } catch(err) {
+      showToast('❌ 导入失败：文件格式错误');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+/* ─── Utility ─── */
+let pendingFiles = [];
+let lightboxCurrentUrl = '';
+let lightboxCurrentName = '';
+
+function openLightbox(dataUrl, info) {
+  lightboxCurrentUrl = dataUrl;
+  lightboxCurrentName = info || 'photo';
+
+  const lb = document.getElementById('lightbox');
+  const img = document.getElementById('lightbox-img');
+  if (dataUrl.startsWith('data:video')) {
+    img.style.display = 'none';
+    let v = lb.querySelector('video');
+    if (!v) { v = document.createElement('video'); v.id = 'lightbox-video'; v.controls = true; v.style.cssText = 'max-width:90vw;max-height:80vh;border-radius:8px;'; lb.insertBefore(v, img); }
+    v.src = dataUrl; v.style.display = 'block';
+  } else {
+    img.src = dataUrl; img.style.display = 'block';
+    const v = lb.querySelector('video');
+    if (v) v.style.display = 'none';
+  }
+  document.getElementById('lightbox-info').textContent = info || '';
+  document.getElementById('lightbox-dl-btn').style.display = 'flex';
+  lb.classList.add('open');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  lightboxCurrentUrl = '';
+  const v = document.getElementById('lightbox').querySelector('video');
+  if (v) { v.pause(); v.src = ''; }
+}
+
+function lightboxDownload() {
+  if (!lightboxCurrentUrl) return;
+  const ext = lightboxCurrentUrl.startsWith('data:video') ? '.mp4' : '.jpg';
+  const safeName = lightboxCurrentName.replace(/[^\w\u4e00-\u9fa5]/g, '_');
+  downloadFile(lightboxCurrentUrl, safeName + ext);
+}
+
+let pendingAvatar = null;
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+}
+function fmtDate(d) {
+  if (!d) return '';
+  const dt = new Date(d);
+  return `${dt.getFullYear()}年${dt.getMonth()+1}月${dt.getDate()}日`;
+}
+function fmtDateShort(d) {
+  if (!d) return '';
+  const dt = new Date(d);
+  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll(`.nav-btn[data-page="${name}"]`).forEach(b => b.classList.add('active'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ─── File handling ─── */
+const dropEl = document.getElementById('file-drop');
+['dragenter','dragover'].forEach(ev => dropEl.addEventListener(ev, e => {
+  e.preventDefault(); dropEl.classList.add('dragover');
+}));
+['dragleave','drop'].forEach(ev => dropEl.addEventListener(ev, e => {
+  e.preventDefault(); dropEl.classList.remove('dragover');
+}));
+dropEl.addEventListener('drop', e => {
+  handleFiles(e.dataTransfer.files);
+});
+
+function handleFileSelect(e) { handleFiles(e.target.files); }
+function handleFiles(files) {
+  for (const f of files) {
+    const reader = new FileReader();
+    const item = { id: uid(), file: null, dataUrl: null, name: f.name, type: f.type };
+    if (f.type.startsWith('video/')) item.isVideo = true;
+    pendingFiles.push(item);
+    reader.onload = (ev) => {
+      item.dataUrl = ev.target.result;
+      renderFilePreview();
+    };
+    reader.readAsDataURL(f);
+  }
+}
+function renderFilePreview() {
+  const el = document.getElementById('file-preview');
+  el.innerHTML = pendingFiles.map((f, i) => `
+    <div class="file-preview-item" id="fp-${f.id}">
+      ${f.isVideo
+        ? `<video src="${f.dataUrl}" muted></video>`
+        : `<img src="${f.dataUrl}" alt="${f.name}" />`
+      }
+      <button class="file-preview-remove" onclick="removeFile('${f.id}')">×</button>
+    </div>
+  `).join('');
+}
+function removeFile(id) {
+  pendingFiles = pendingFiles.filter(f => f.id !== id);
+  renderFilePreview();
+}
+
+function handleAvatarSelect(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    pendingAvatar = ev.target.result;
+    document.getElementById('member-avatar-preview').innerHTML = `
+      <div class="file-preview-item">
+        <img src="${pendingAvatar}" alt="avatar" />
+      </div>`;
+  };
+  reader.readAsDataURL(f);
+}
+
+/* ─── Submit Upload ─── */
+function submitUpload() {
+  const title = document.getElementById('upload-title').value.trim();
+  if (!title) { showToast('请输入标题'); return; }
+  if (pendingFiles.length === 0) { showToast('请至少上传一张图片或视频'); return; }
+  const type = document.getElementById('upload-type').value;
+  const date = document.getElementById('upload-date').value;
+  const desc = document.getElementById('upload-desc').value.trim();
+
+  const album = {
+    id: uid(), title, date, desc,
+    type, // 'album' or 'video'
+    media: pendingFiles.map(f => ({ id: f.id, dataUrl: f.dataUrl, isVideo: !!f.isVideo })),
+    createdAt: new Date().toISOString(),
+  };
+  DB.albums.unshift(album);
+  save();
+  pendingFiles = [];
+  document.getElementById('file-preview').innerHTML = '';
+  document.getElementById('upload-title').value = '';
+  document.getElementById('upload-desc').value = '';
+  document.getElementById('upload-date').value = '';
+  closeModal('upload-modal');
+  showToast('上传成功！');
+  renderAll();
+}
+
+/* ─── Submit Event ─── */
+function submitEvent() {
+  const title = document.getElementById('event-title').value.trim();
+  const date = document.getElementById('event-date').value;
+  if (!title || !date) { showToast('请填写标题和日期'); return; }
+  const desc = document.getElementById('event-desc').value.trim();
+  const albumId = document.getElementById('event-album').value;
+
+  const ev = {
+    id: uid(), title, date, desc, albumId,
+    createdAt: new Date().toISOString(),
+  };
+  DB.events.unshift(ev);
+  save();
+  closeModal('event-modal');
+  document.getElementById('event-title').value = '';
+  document.getElementById('event-date').value = '';
+  document.getElementById('event-desc').value = '';
+  showToast('大事记已保存！');
+  renderAll();
+}
+
+/* ─── Submit Member ─── */
+function submitMember() {
+  const name = document.getElementById('member-name').value.trim();
+  if (!name) { showToast('请输入姓名'); return; }
+  const role = document.getElementById('member-role').value;
+  const bio = document.getElementById('member-bio').value.trim();
+  const avatar = pendingAvatar;
+
+  const member = { id: uid(), name, role, bio, avatar, createdAt: new Date().toISOString() };
+  DB.members.push(member);
+  save();
+  closeModal('member-modal');
+  document.getElementById('member-name').value = '';
+  document.getElementById('member-bio').value = '';
+  pendingAvatar = null;
+  document.getElementById('member-avatar-preview').innerHTML = '';
+  showToast('成员已添加！');
+  renderAll();
+}
+
+/* ─── Open modals ─── */
+function openUploadModal() {
+  if (!checkUploadPassword()) return;
+  pendingFiles = [];
+  document.getElementById('file-preview').innerHTML = '';
+  document.getElementById('upload-title').value = '';
+  document.getElementById('upload-desc').value = '';
+  document.getElementById('upload-date').value = fmtDateShort(new Date().toISOString().split('T')[0]);
+  openModal('upload-modal');
+}
+function openEventModal() {
+  // Populate album dropdown
+  const sel = document.getElementById('event-album');
+  sel.innerHTML = '<option value="">— 无关联 —</option>' +
+    DB.albums.map(a => `<option value="${a.id}">${a.title}</option>`).join('');
+  document.getElementById('event-title').value = '';
+  document.getElementById('event-date').value = '';
+  document.getElementById('event-desc').value = '';
+  openModal('event-modal');
+}
+function openMemberModal() {
+  pendingAvatar = null;
+  document.getElementById('member-avatar-preview').innerHTML = '';
+  document.getElementById('member-name').value = '';
+  document.getElementById('member-bio').value = '';
+  openModal('member-modal');
+}
+
+/* ─── Delete ─── */
+/* ─── Download ─── */
+function downloadFile(dataUrl, filename) {
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = filename || ('photo_' + Date.now());
+  a.click();
+}
+
+function downloadAlbum(id) {
+  const album = DB.albums.find(a => a.id === id);
+  if (!album || album.media.length === 0) { showToast('没有可下载的文件'); return; }
+  if (album.media.length === 1) {
+    const m = album.media[0];
+    const ext = m.isVideo ? '.mp4' : '.jpg';
+    downloadFile(m.dataUrl, `${album.title}${ext}`);
+    return;
+  }
+  showToast(`正在准备 ${album.media.length} 个文件，请稍候...`);
+  album.media.forEach((m, i) => {
+    setTimeout(() => {
+      const ext = m.isVideo ? '.mp4' : '.jpg';
+      const num = String(i + 1).padStart(3, '0');
+      downloadFile(m.dataUrl, `${album.title}_${num}${ext}`);
+    }, i * 400);
+  });
+}
+
+/* ─── Delete ─── */
+function deleteAlbum(id) {
+  if (!confirm('确定删除这个相册？')) return;
+  DB.albums = DB.albums.filter(a => a.id !== id);
+  save(); renderAll(); showToast('已删除');
+}
+function deleteEvent(id) {
+  if (!confirm('确定删除这条记录？')) return;
+  DB.events = DB.events.filter(e => e.id !== id);
+  save(); renderAll(); showToast('已删除');
+}
+function deleteMember(id) {
+  if (!confirm('确定删除这位成员？')) return;
+  DB.members = DB.members.filter(m => m.id !== id);
+  save(); renderAll(); showToast('已删除');
+}
+
+/* ─── Lightbox ─── */
+
+
+/* ─── Render ─── */
+function renderAlbumCard(a) {
+  const thumb = a.media.find(m => !m.isVideo) || a.media[0];
+  const thumbUrl = thumb ? thumb.dataUrl : '';
+  const isVideoAlbum = a.type === 'video' && a.media[0]?.isVideo;
+  const mediaCount = a.media.length;
+  const dateStr = fmtDate(a.date);
+
+  return `
+    <div class="card" onclick="openLightbox('${thumbUrl}', '${a.title} — ${dateStr}')">
+      ${thumbUrl
+        ? `<img class="card-cover ${isVideoAlbum ? 'video-cover' : ''}" src="${thumbUrl}" alt="${a.title}" />`
+        : `<div class="card-cover" style="display:flex;align-items:center;justify-content:center;color:var(--text-light);font-size:2rem;">📷</div>`
+      }
+      <div class="card-body">
+        <div class="card-title">${a.title}</div>
+        <div class="card-meta">${dateStr} · ${mediaCount} 个文件</div>
+        ${a.desc ? `<div class="card-desc">${a.desc.slice(0,60)}${a.desc.length>60?'…':''}</div>` : ''}
+        <div class="card-actions">
+          <button class="card-action-btn" onclick="event.stopPropagation(); showAlbumGallery('${a.id}')">查看全部</button>
+          <button class="card-action-btn" onclick="event.stopPropagation(); downloadAlbum('${a.id}')">⬇ 下载</button>
+          <button class="card-action-btn danger" onclick="event.stopPropagation(); deleteAlbum('${a.id}')">删除</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderAlbumGallery(album) {
+  return `
+    <div class="gallery-grid">
+      ${album.media.map((m, idx) => `
+        <div class="gallery-thumb" style="position:relative;">
+          ${m.isVideo
+            ? `<video src="${m.dataUrl}" muted style="width:100%;height:100%;object-fit:cover;"></video>`
+            : `<img src="${m.dataUrl}" alt="" onclick="openLightbox('${m.dataUrl}', '${album.title}')" style="cursor:pointer;width:100%;height:100%;object-fit:cover;" />`
+          }
+          <button class="gallery-dl-btn" onclick="event.stopPropagation(); downloadFile('${m.dataUrl}', '${album.title}_${idx+1}${m.isVideo ? '.mp4' : '.jpg'})" style="position:absolute;bottom:4px;right:4px;background:rgba(0,0,0,0.55);border:none;border-radius:6px;color:#fff;font-size:0.7rem;padding:3px 7px;cursor:pointer;z-index:2;">⬇ 下载</button>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+// Render album inside the albums page (expanded view)
+function showAlbumGallery(id) {
+  const album = DB.albums.find(a => a.id === id);
+  if (!album) return;
+  const grid = document.getElementById('albums-grid');
+  grid.innerHTML = `
+    <button class="back-btn" onclick="renderAlbumsPage()">← 返回相册列表</button>
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-body">
+        <div class="card-title" style="font-size:1.2rem;">${album.title}</div>
+        <div class="card-meta">${fmtDate(album.date)}</div>
+        ${album.desc ? `<div class="card-desc" style="margin-top:8px;">${album.desc}</div>` : ''}
+        <div style="margin-top:12px;color:var(--text-light);font-size:0.82rem;">共 ${album.media.length} 个文件</div>
+      </div>
+    </div>
+    ${renderAlbumGallery(album)}
+  `;
+}
+
+function renderAlbumsPage() {
+  const grid = document.getElementById('albums-grid');
+  if (DB.albums.length === 0) {
+    grid.innerHTML = `<div class="empty-state"><div class="empty-icon">📷</div><h3>还没有相册</h3><p>点击上方「+ 上传」按钮，创建第一个相册吧</p></div>`;
+    return;
+  }
+  grid.innerHTML = DB.albums.map(renderAlbumCard).join('');
+}
+
+function renderEventsPage() {
+  const tl = document.getElementById('events-timeline');
+  const sorted = [...DB.events].sort((a, b) => new Date(b.date) - new Date(a.date));
+  if (sorted.length === 0) {
+    tl.innerHTML = `<div class="empty-state"><div class="empty-icon">📅</div><h3>还没有记录</h3><p>点击「+ 记录新事」添加第一条大事记吧</p></div>`;
+    return;
+  }
+  tl.innerHTML = sorted.map(ev => {
+    const album = DB.albums.find(a => a.id === ev.albumId);
+    return `
+      <div class="timeline-item">
+        <div class="card" style="cursor:default;">
+          <div class="card-body">
+            <div class="card-title">${ev.title}</div>
+            <div class="card-meta">${fmtDate(ev.date)}</div>
+            ${ev.desc ? `<div class="card-desc" style="margin-top:6px;">${ev.desc}</div>` : ''}
+            ${album ? `<div style="margin-top:8px;font-size:0.8rem;color:var(--primary-light);">📷 关联相册：${album.title}</div>` : ''}
+            <div class="card-actions">
+              <button class="card-action-btn danger" onclick="deleteEvent('${ev.id}')">删除</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderMembersPage() {
+  const grid = document.getElementById('members-grid');
+  if (DB.members.length === 0) {
+    grid.innerHTML = `<div class="empty-state"><div class="empty-icon">👨‍👩‍👧</div><h3>还没有成员</h3><p>点击「+ 添加成员」添加第一位家庭成员吧</p></div>`;
+    return;
+  }
+  grid.innerHTML = DB.members.map(m => `
+    <div class="card">
+      <div class="member-card">
+        <div class="member-avatar">
+          ${m.avatar
+            ? `<img src="${m.avatar}" alt="${m.name}" />`
+            : `<span>${m.name.slice(0,1)}</span>`
+          }
+        </div>
+        <div class="member-name">${m.name}</div>
+        <div class="member-role">${m.role}</div>
+        ${m.bio ? `<div class="member-bio">${m.bio}</div>` : ''}
+        <div class="card-actions">
+          <button class="card-action-btn danger" onclick="deleteMember('${m.id}')">删除</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderHome() {
+  // Recent albums (last 3)
+  const recent = document.getElementById('home-albums');
+  if (DB.albums.length === 0) {
+    recent.innerHTML = `<div class="empty-state" style="padding:30px;"><p>还没有相册</p></div>`;
+  } else {
+    recent.innerHTML = DB.albums.slice(0,3).map(renderAlbumCard).join('');
+  }
+
+  // Recent events (last 3)
+  const evEl = document.getElementById('home-events');
+  const sorted = [...DB.events].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0,3);
+  if (sorted.length === 0) {
+    evEl.innerHTML = `<div class="empty-state" style="padding:30px;"><p>还没有大事记</p></div>`;
+  } else {
+    evEl.innerHTML = sorted.map(ev => `
+      <div class="timeline-item">
+        <div class="card" style="cursor:default;">
+          <div class="card-body">
+            <div class="card-title">${ev.title}</div>
+            <div class="card-meta">${fmtDate(ev.date)}</div>
+            ${ev.desc ? `<div class="card-desc">${ev.desc.slice(0,80)}${ev.desc.length>80?'…':''}</div>` : ''}
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  // Members preview (all)
+  const memEl = document.getElementById('home-members');
+  if (DB.members.length === 0) {
+    memEl.innerHTML = `<div class="empty-state" style="padding:30px;"><p>还没有成员</p></div>`;
+  } else {
+    memEl.innerHTML = DB.members.slice(0,4).map(m => `
+      <div class="card">
+        <div class="member-card">
+          <div class="member-avatar">
+            ${m.avatar ? `<img src="${m.avatar}" alt="${m.name}" />` : `<span>${m.name.slice(0,1)}</span>`}
+          </div>
+          <div class="member-name">${m.name}</div>
+          <div class="member-role">${m.role}</div>
+        </div>
+      </div>`).join('');
+  }
+}
+
+function renderAll() {
+  renderHome();
+  renderAlbumsPage();
+  renderEventsPage();
+  renderMembersPage();
+}
+
+/* ─── Init ─── */
+// Supabase cloud sync — native fetch, no SDK dependency
+(function initSupabase() {
+  const SB_URL = 'https://yciybiwnbddguodpbbsv.supabase.co';
+  const SVC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InljaXliaXduYmRkZ3VvZHBiYnN2Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NDc2MzY1MCwiZXhwIjoyMTAwMzM5NjUwfQ.DDH2iO0uaSuyBanOe7BSdX40x87ch4OdaKngb4QEpNA';
+  const ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InljaXliaXduYmRkZ3VvZHBiYnN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ3NjM2NTAsImV4cCI6MjEwMDMzOTY1MH0.z-aGHDyvkHZ4lr9nZhM_CScu7WZ5QxFVrNRx5kFXnsk';
+  const SB_KEY = 'sb_sync_';
+
+  // Safe upsert: try PATCH (update) first, fall back to POST (insert) — no conflict possible
+  async function upsert(table, row) {
+    const body = JSON.stringify(row);
+    let r = await fetch(`${SB_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(row.id)}`, {
+      method: 'PATCH',
+      headers: { 'apikey': SVC_KEY, 'Authorization': `Bearer ${SVC_KEY}`,
+                 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+      body
+    });
+    if (r.status === 200 || r.status === 204) {
+      const text = await r.text();
+      if (text && text !== '[]') { try { return JSON.parse(text); } catch { return text; } }
+      // Empty response = no row matched — need to insert
+    }
+    // Row didn't exist or PATCH failed — insert
+    r = await fetch(`${SB_URL}/rest/v1/${table}`, {
+      method: 'POST',
+      headers: { 'apikey': SVC_KEY, 'Authorization': `Bearer ${SVC_KEY}`,
+                 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+      body
+    });
+    if (!r.ok) throw new Error(`Insert ${table} failed ${r.status}: ${await r.text()}`);
+    return { ok: true };
+  }
+
+  async function fetchCloud(table) {
+    const r = await fetch(`${SB_URL}/rest/v1/${table}`, {
+      headers: { 'apikey': ANON_KEY, 'Authorization': `Bearer ${ANON_KEY}` }
+    });
+    if (!r.ok) throw new Error(`Fetch ${table} failed ${r.status}`);
+    return r.json();
+  }
+
+  async function syncPush() {
+    try {
+      updateSyncStatus('syncing');
+      for (const a of DB.albums) {
+        await upsert('albums', {
+          id: a.id, title: a.title, date: a.date || null,
+          description: a.desc || null,  // DB col: description
+          type: a.type || 'album',
+          media: JSON.stringify(a.media || []),
+          created_at: a.createdAt || new Date().toISOString()
+        });
+      }
+      for (const e of DB.events) {
+        await upsert('events', {
+          id: e.id, title: e.title, date: e.date || null,
+          description: e.desc || null,  // DB col: description
+          album_id: e.albumId || null,
+          created_at: e.createdAt || new Date().toISOString()
+        });
+      }
+      for (const m of DB.members) {
+        await upsert('family_members', {
+          id: m.id, name: m.name, role: m.role || null,
+          bio: m.bio || null, avatar: m.avatar || null,
+          created_at: m.createdAt || new Date().toISOString()
+        });
+      }
+      localStorage.setItem(SB_KEY + 'last', Date.now().toString());
+      updateSyncStatus('synced');
+      return true;
+    } catch(err) {
+      console.error('[SB Sync Push Error]', err);
+      updateSyncStatus('error');
+      return false;
+    }
+  }
+
+  async function syncPull() {
+    try {
+      updateSyncStatus('syncing');
+      const [cloudAlbums, cloudEvents, cloudMembers] = await Promise.all([
+        fetchCloud('albums'), fetchCloud('events'), fetchCloud('family_members')
+      ]);
+
+      // Albums: cloud wins if newer
+      const cloudAlbumList = (cloudAlbums || []).map(a => ({
+        id: a.id, title: a.title, date: a.date, desc: a.description,  // DB col: description → local: desc
+        type: a.type, media: JSON.parse(a.media || '[]'),
+        createdAt: a.created_at
+      }));
+      const mergedAlbums = [...DB.albums];
+      for (const ca of cloudAlbumList) {
+        const idx = mergedAlbums.findIndex(x => x.id === ca.id);
+        if (idx === -1) mergedAlbums.push(ca);
+        else if (new Date(ca.createdAt) > new Date(mergedAlbums[idx].createdAt)) mergedAlbums[idx] = ca;
+      }
+      DB.albums = mergedAlbums;
+
+      // Events
+      const cloudEventList = (cloudEvents || []).map(e => ({
+        id: e.id, title: e.title, date: e.date, desc: e.description,
+        albumId: e.album_id, createdAt: e.created_at
+      }));
+      const mergedEvents = [...DB.events];
+      for (const ce of cloudEventList) {
+        const idx = mergedEvents.findIndex(x => x.id === ce.id);
+        if (idx === -1) mergedEvents.push(ce);
+        else if (new Date(ce.createdAt) > new Date(mergedEvents[idx].createdAt)) mergedEvents[idx] = ce;
+      }
+      DB.events = mergedEvents;
+
+      // Members
+      const cloudMemberList = (cloudMembers || []).map(m => ({
+        id: m.id, name: m.name, role: m.role, bio: m.bio,
+        avatar: m.avatar, createdAt: m.created_at
+      }));
+      const mergedMembers = [...DB.members];
+      for (const cm of cloudMemberList) {
+        const idx = mergedMembers.findIndex(x => x.id === cm.id);
+        if (idx === -1) mergedMembers.push(cm);
+        else if (new Date(cm.createdAt) > new Date(mergedMembers[idx].createdAt)) mergedMembers[idx] = cm;
+      }
+      DB.members = mergedMembers;
+
+      save();
+      localStorage.setItem(SB_KEY + 'last', Date.now().toString());
+      updateSyncStatus('synced');
+      return true;
+    } catch(err) {
+      console.error('[SB Sync Pull Error]', err);
+      updateSyncStatus('error');
+      return false;
+    }
+  }
+
+  function updateSyncStatus(status) {
+    const el = document.getElementById('sync-status');
+    if (!el) return;
+    if (status === 'syncing') el.textContent = '⟳ 同步中…';
+    else if (status === 'synced') {
+      const last = localStorage.getItem(SB_KEY + 'last');
+      const t = last ? new Date(parseInt(last)) : null;
+      el.textContent = '✓ 已同步' + (t ? ' ' + t.toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'}) : '');
+    }
+    else if (status === 'error') el.textContent = '✗ 同步失败';
+  }
+
+  window.syncPush = syncPush;
+  window.syncPull = syncPull;
+  window.updateSyncStatus = updateSyncStatus;
+
+  const _origSave = save;
+  window.save = function() { _origSave(); syncPush(); };
+
+  // On first load: if cloud is empty but local has data, push it to seed the cloud
+  syncPull().then(async () => {
+    renderAll();
+    const cloudHasData = await fetchCloud('albums').then(d => d && d.length > 0).catch(() => false);
+    if (!cloudHasData && DB.albums.length > 0) {
+      updateSyncStatus('syncing');
+      await syncPush();
+    }
+  });
+})();
+</script>
+</body>
+</html>
